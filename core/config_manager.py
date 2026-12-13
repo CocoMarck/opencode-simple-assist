@@ -2,7 +2,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-class ClassError(Exception):
+class ConfigError(Exception):
     """Error in `simple_assist.toml` configuration"""
 
 @dataclass(frozen=True)
