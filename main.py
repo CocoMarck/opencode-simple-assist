@@ -30,45 +30,34 @@ from core.agent_manager import AgentManager
 from core.speech_to_text import SpeechToText
 from tts import markdown
 
+# Path
+from core.paths import AppPaths
+
+# Config
+from core.config_manager import ConfigManager
+
 # ------------------------------------------------------------------------------
 
-# Init Assist Paths
-data_home = os.environ.get("XDG_DATA_HOME")
-home_dir = None
-if data_home:
-    home_dir = Path(data_home).joinpath(".local", "share")
-else:
-    home_dir = Path.home().joinpath(".local", "share")
-workdir = home_dir.joinpath("simple_assist")
-
+# Directorios
+paths = AppPaths.defaults()
 base = Path().parent.absolute()
-TEMPLATES_DIR = base.joinpath("templates")
-print(workdir)
-print(TEMPLATES_DIR)
-
-SIMPLE_ASSIST_FILE = base.joinpath("config", "simple_assist.toml")
-
-MAIN_WINDOW_UI_FILE = base.joinpath("views", "main_window.ui")
-
-MODEL_DIR = base.joinpath("models", "vosk-model-small-es-0.42")
+print(paths.workdir)
+print(paths.templates_dir)
 
 # Init Templates
-environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+environment = Environment(loader=FileSystemLoader(paths.templates_dir))
 
 # Constantes
 SAMPLE_RATE = 16000
 
-
 # Init config
-import tomllib
-with open(SIMPLE_ASSIST_FILE, "rb") as f:
-    data = tomllib.load(f)
-print(data)
-
+config_manager = ConfigManager(paths.config_file)
+config = config_manager.load()
+print(type(config))
 
 # Palabra clave, para recibir ordenes.
-keyword = data["name"]
-timeout = data["response_timeout_in_seconds"]
+keyword = config.name
+timeout = config.response_timeout_in_seconds
 
 # Inicializar audio things
 microphone_recorder = MicrophoneRecorder(SAMPLE_RATE)
@@ -86,19 +75,19 @@ stt = SpeechToText(
 
 # Inicializar simple assist dirs
 agent_manager = AgentManager(name=keyword, environment=environment)
-workdir_manager = WorkdirManager(workdir, agent_manager, SIMPLE_ASSIST_FILE)
+workdir_manager = WorkdirManager(paths.workdir, agent_manager, paths.config_file)
 workdir_manager.ensure()
 
-# Inicializer simple assist
-open_code_manager = OpenCodeManager(timeout=timeout, workdir=workdir)
+# Inicializar simple assist
+open_code_manager = OpenCodeManager(timeout=timeout, workdir=paths.workdir)
 espeak_manager = EspeakManager()
 simple_voice_assist = SimpleVoiceAssist(
     stt=stt, seconds=7.0, voice_listener=voice_listener,
     open_code_manager=open_code_manager, espeak_manager=espeak_manager,
-    memory_in_days=data["memory_in_days"], model=data["model"] )
+    memory_in_days=config.memory_in_days, model=config.model )
 simple_assist = SimpleAssist(
     open_code_manager=open_code_manager, espeak_manager=espeak_manager, 
-    memory_in_days=data["memory_in_days"], model=data["model"])
+    memory_in_days=config.memory_in_days, model=config.model)
 
 # ------------------------------------------------------------------------------
 
@@ -172,7 +161,7 @@ if test_simple_assist:
 # Views app
 def main():
     app = QApplication( sys.argv )
-    main_window = MainWindow(MAIN_WINDOW_UI_FILE, simple_assist, stt)
+    main_window = MainWindow(paths.main_window_ui_file, simple_assist, stt)
     main_window.show()
     sys.exit( app.exec() )
 test_listener = True
