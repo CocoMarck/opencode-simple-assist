@@ -14,23 +14,7 @@ from core.config_manager import ConfigError, ConfigManager
 # AppFactory
 from core.app_factory import AppContext, AppFactory
 
-# ------------------------------------------------------------------------------
-paths = AppPaths.defaults()
-config_manager = ConfigManager(paths.config_file)
-app_factory = AppFactory(config_manager.load(), paths)
-context = app_factory.build()
-
-def run_voice():
-    context.simple_voice_assist.loop()
-
-def run_gui():
-    app = QApplication(sys.argv)
-    main_window = MainWindow(
-        paths.main_window_ui_file, context.simple_assist, context.stt)
-    main_window.show()
-    sys.exit(app.exec())
-
-# Debug normalize text
+# Texto debug
 markdown_text = (
 f'''
 # Texto Markdown para debug.
@@ -70,7 +54,25 @@ La verdad no se como implementar: "∈, "□", "∎", "≔", "ℝ", "⊹". Así 
 
 Ahora muchas letras para ver si limita cantidad de palabras: {"a e i o u "*500}.
 ''' )
+
+# ------------------------------------------------------------------------------
+paths = AppPaths.defaults()
+config_manager = ConfigManager(paths.config_file)
+app_factory = AppFactory(config_manager.load(), paths)
+context = app_factory.build()
+
+def run_voice():
+    context.simple_voice_assist.loop()
+
+def run_gui():
+    app = QApplication(sys.argv)
+    main_window = MainWindow(
+        paths.main_window_ui_file, context.simple_assist, context.stt)
+    main_window.show()
+    sys.exit(app.exec())
+
 def debug(test_normalizer=True, test_simple_assist=True):
+    # Debug normalize text
     if test_normalizer:
         print("Raw text:", markdown_text)
         print("-"*100 + "\n\n")
