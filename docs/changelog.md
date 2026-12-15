@@ -39,7 +39,11 @@
 
 - **LISTO**: `core`, `ConfigManager`, Tiene cargar los parámetros, y validar el tipo de dato de los parámetros en el `archivo.toml`.
 
-- **FALTA**: `CommandCapturer` Hacer `capture()` asíncrono. Y en el `SpeechToText` usarlo en una `func` de manera sincrona.
+- **LISTO**: Hacer `AppFactory`, clase que construye todo lo que necesita la app. El `main.py` decide que usar.
+
+- **LISTO** `WorkdirManager`: Remplazo de archivos, basado en el diferencia de estos. Si no pesan igual en bytes, remplazar el archivo del workdir. Se uso `difflib`.
+
+- **FALTA**: `CommandCapturer` Hacer un `capture()` asíncrono. Y en el `SpeechToText` usarlo en una `func` de manera sincrona.
 
 - **FALTA**: Buscar y utilizar de default modelo de OpenCode rápido, y **limitado a modo plan**. Obligatorio, entre mas loco, mas locuras puede hacer.
 
@@ -48,8 +52,4 @@
 - **FALTA** `SimpleVoice`/`SimpleVoiceAssist`: Que el asistente pueda dar inputs, mientras esta en loop, cosas como `wait_voice`; por ejemplo ese seria un bool, que si es true, cuando termine de hablar el texto la AI, de una esperara respuesta. Probablemente sea una función heredada de `SimpleVoice`.
     - Probablemente, diciéndole al AI, como estructurar los return de input algo asi como que si quiere pedir algo haga al final de la respuesta `return_text: texto` y si la linea final es un `return_request: blabla` no leerlo, pero si obtener esa data `blabla`. Con eso ya se puede obtener input/peticiones de la AI.
 
-- **FALTA**: Hacer `AppFactory`, clase que construye todo lo que necesita la app. El `main.py` decide que usar.
-
 - **FALTA**: Meter en el directorio de trabajo un txt de `requests.txt`, con los tipo de peticiones uqe puede hacer, lo mencionara el `AGENTS.md`.
-
-- **FALTA** `WorkdirManager`: Remplazo de archivos, basado en el peso de estos. Si no pesan igual en bytes, remplazar el archivo del workdir.

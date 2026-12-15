@@ -11,3 +11,7 @@ class AgentManager:
         #info = {"name": self._name}
         #return template.render(info)
         return template.render()
+    
+    def filename(self) -> Path:
+        template = self.environment.get_template("simple_assist_agents.md.jinja")
+        return Path(template.filename)

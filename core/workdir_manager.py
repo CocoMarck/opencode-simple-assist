@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 
 from core.agent_manager import AgentManager
+import difflib
 
 APP_DIR = "simple_assist"
 
@@ -27,12 +28,27 @@ class WorkdirManager:
         return self._workdir
     
     def _save_agents_file(self):
-        if not self._agents_file.exists():
+        exists = self._agents_file.exists()
+        if exists:
+            if self._diff_in_agents_file():
+                self._write_agents_file()
+        else:
             self._write_agents_file()
-    
+            
+
     def _write_agents_file(self):
         with open(self._agents_file, "w") as file:
             file.write( self._agent_manager.render_agents_md() )
+    
+    def _diff_in_agents_file(self) -> bool:
+        # Determina si hay diferencias el agents
+        with (
+            open(self._agents_file, "r") as f1, 
+            open(self._agent_manager.filename(), "r") as f2):
+            lines1 = f1.readlines()
+            lines2 = f2.readlines()
+        diff = difflib.unified_diff(lines1, lines2)
+        return next(diff, None) is not None
         
     def _save_config_file(self):
         if self._config_file.exists():
